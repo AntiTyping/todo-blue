@@ -9,7 +9,7 @@ export default function App() {
 
   function addTodo(text: string) {
     const id = nextId.current++;
-    setTodos((prev) => [...prev, { id, text, completed: false }]);
+    setTodos((prev) => [...prev, { id, text, completed: false, tags: [] }]);
   }
 
   function toggleTodo(id: number) {

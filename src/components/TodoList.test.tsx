@@ -4,8 +4,8 @@ import TodoList from './TodoList';
 import type { Todo } from '../types';
 
 const todos: Todo[] = [
-  { id: 1, text: 'Buy milk', completed: false },
-  { id: 2, text: 'Walk the dog', completed: true },
+  { id: 1, text: 'Buy milk', completed: false, tags: [] },
+  { id: 2, text: 'Walk the dog', completed: true, tags: [] },
 ];
 
 function setup(items: Todo[] = todos) {
