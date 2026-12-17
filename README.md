@@ -1,6 +1,30 @@
 # todo-blue
 
-A small single-page app built with Vite, React and TypeScript.
+A Things-style task manager: a single-page app built with Vite, React and TypeScript.
+
+## Features
+
+- **Lists** in the sidebar:
+  - **Inbox** — new, unsorted to-dos.
+  - **Today** — to-dos scheduled for today or earlier, or with a deadline that is due or overdue
+    (the red badge counts those). Has a separate **This Evening** section.
+  - **Upcoming** — to-dos scheduled for a later date (or with a future deadline), grouped by day.
+  - **Anytime** — to-dos that can be done now: in a project, or scheduled for today or earlier.
+  - **Someday** — to-dos parked for later.
+  - **Logbook** — completed to-dos, grouped by completion date. A completed to-do stays in its
+    list, struck through, until the next day.
+- **Projects** with notes and a progress pie, optionally grouped under **Areas**. Deleting a
+  project moves its to-dos to the Inbox.
+- **To-do details** (the `›` button on a row): title, notes, checklist, tags, When (Today / This
+  Evening / Someday / a date), Deadline, project, and Delete.
+- **Quick Find** searches titles, notes and checklist items across all to-dos. The tag chips in a
+  list's header filter it by tag.
+- **Keyboard:** `n` focuses "New todo"; Enter/Space on a row's `›` button opens or closes its
+  details; Escape closes the details, then clears the search.
+
+Data is saved in the browser's `localStorage` (key `todo-blue:v1`); there is no backend or sync.
+The selected list is kept in the URL hash (e.g. `#/today`, `#/project/3`), so a reload keeps the
+view.
 
 ## Requirements
 
