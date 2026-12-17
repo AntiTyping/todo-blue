@@ -16,16 +16,23 @@ export default function AddTodoForm({ onAdd }: AddTodoFormProps) {
   }
 
   return (
-    <form aria-label="Add todo" onSubmit={handleSubmit}>
-      <label htmlFor="new-todo">New todo</label>
-      <input
-        id="new-todo"
-        type="text"
-        value={value}
-        onChange={(e) => setValue(e.target.value)}
-        placeholder="What needs to be done?"
-      />
-      <button type="submit">Add</button>
+    <form className="todo-form" aria-label="Add todo" onSubmit={handleSubmit}>
+      <label className="todo-form__label" htmlFor="new-todo">
+        New todo
+      </label>
+      <div className="todo-form__row">
+        <input
+          id="new-todo"
+          className="todo-form__input"
+          type="text"
+          value={value}
+          onChange={(e) => setValue(e.target.value)}
+          placeholder="What needs to be done?"
+        />
+        <button className="button button--primary" type="submit">
+          Add
+        </button>
+      </div>
     </form>
   );
 }

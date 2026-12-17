@@ -13,10 +13,15 @@ export default function App() {
   }
 
   return (
-    <main>
-      <h1>todo-blue</h1>
-      <AddTodoForm onAdd={addTodo} />
-      <TodoList todos={todos} />
+    <main className="app">
+      <div className="app__card">
+        <header className="app__header">
+          <h1 className="app__title">todo-blue</h1>
+          <p className="app__tagline">Keep track of what needs doing.</p>
+        </header>
+        <AddTodoForm onAdd={addTodo} />
+        <TodoList todos={todos} />
+      </div>
     </main>
   );
 }
