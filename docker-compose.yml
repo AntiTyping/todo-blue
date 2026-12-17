@@ -1,0 +1,13 @@
+services:
+  web:
+    build: .
+    image: todo-blue:local
+    ports:
+      - "${APP_PORT:-8080}:80"
+    restart: unless-stopped
+    healthcheck:
+      # 127.0.0.1, not localhost: alpine resolves localhost to ::1 and nginx listens on IPv4 only.
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
