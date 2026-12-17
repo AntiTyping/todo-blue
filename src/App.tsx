@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import AddTodoForm from './components/AddTodoForm';
 import TodoList from './components/TodoList';
+import { addTag } from './tags';
 import type { Todo } from './types';
 
 export default function App() {
@@ -9,11 +10,21 @@ export default function App() {
 
   function addTodo(text: string) {
     const id = nextId.current++;
-    setTodos((prev) => [...prev, { id, text, completed: false }]);
+    setTodos((prev) => [...prev, { id, text, completed: false, tags: [] }]);
   }
 
   function toggleTodo(id: number) {
     setTodos((prev) => prev.map((t) => (t.id === id ? { ...t, completed: !t.completed } : t)));
+  }
+
+  function addTagToTodo(id: number, raw: string) {
+    setTodos((prev) => prev.map((t) => (t.id === id ? { ...t, tags: addTag(t.tags, raw) } : t)));
+  }
+
+  function removeTagFromTodo(id: number, tag: string) {
+    setTodos((prev) =>
+      prev.map((t) => (t.id === id ? { ...t, tags: t.tags.filter((x) => x !== tag) } : t)),
+    );
   }
 
   return (
@@ -24,7 +35,12 @@ export default function App() {
           <p className="app__tagline">Keep track of what needs doing.</p>
         </header>
         <AddTodoForm onAdd={addTodo} />
-        <TodoList todos={todos} onToggle={toggleTodo} />
+        <TodoList
+          todos={todos}
+          onToggle={toggleTodo}
+          onAddTag={addTagToTodo}
+          onRemoveTag={removeTagFromTodo}
+        />
       </div>
     </main>
   );

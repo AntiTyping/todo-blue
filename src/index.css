@@ -195,8 +195,9 @@ input {
 
 .todo-list__item {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
-  gap: var(--space-3);
+  gap: var(--space-2) var(--space-3);
   padding: var(--space-3) var(--space-4);
   border-bottom: 1px solid var(--color-border);
   overflow-wrap: anywhere;
@@ -247,10 +248,122 @@ input {
   border-radius: var(--radius-sm);
 }
 
+/* ---------- Tags ---------- */
+.todo-list__tags {
+  flex-basis: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  /* Line up under the todo text: checkbox width + label gap. */
+  padding-left: calc(1rem + var(--space-3));
+}
+
+.tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0 var(--space-1) 0 var(--space-2);
+  background: var(--color-bg-accent);
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  line-height: 1.6;
+}
+
+.tag__remove {
+  display: inline-grid;
+  place-items: center;
+  width: 1.125rem;
+  height: 1.125rem;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-muted);
+  line-height: 1;
+  cursor: pointer;
+}
+
+.tag__remove:hover {
+  background: var(--color-border);
+  color: var(--color-text);
+}
+
+.tag__remove:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 1px;
+}
+
+.tag-form {
+  display: flex;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.tag-form__input {
+  width: 8rem;
+  min-width: 0;
+  padding: var(--space-1) var(--space-2);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  font-size: 0.8125rem;
+}
+
+.tag-form__input::placeholder {
+  color: var(--color-muted);
+  opacity: 0.8;
+}
+
+.tag-form__input:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+  border-color: var(--color-accent);
+}
+
+.button--small {
+  padding: var(--space-1) var(--space-2);
+  background: var(--color-surface);
+  border-color: var(--color-border);
+  color: var(--color-muted);
+  font-size: 0.8125rem;
+}
+
+.button--small:hover {
+  background: var(--color-surface-hover);
+  color: var(--color-text);
+}
+
+@media (max-width: 399px) {
+  .todo-list__tags {
+    padding-left: 0;
+  }
+
+  .tag-form {
+    flex: 1;
+  }
+
+  .tag-form__input {
+    flex: 1;
+    width: auto;
+  }
+}
+
 /* ---------- Motion ---------- */
 @media (prefers-reduced-motion: no-preference) {
   .button,
   .todo-form__input,
+  .tag__remove,
+  .tag-form__input,
   .todo-list__item,
   .todo-list__text {
     transition:

@@ -1,18 +1,22 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import TodoList from './TodoList';
 import type { Todo } from '../types';
 
 const todos: Todo[] = [
-  { id: 1, text: 'Buy milk', completed: false },
-  { id: 2, text: 'Walk the dog', completed: true },
+  { id: 1, text: 'Buy milk', completed: false, tags: [] },
+  { id: 2, text: 'Walk the dog', completed: true, tags: [] },
 ];
 
 function setup(items: Todo[] = todos) {
   const onToggle = vi.fn();
+  const onAddTag = vi.fn();
+  const onRemoveTag = vi.fn();
   const user = userEvent.setup();
-  render(<TodoList todos={items} onToggle={onToggle} />);
-  return { onToggle, user };
+  render(
+    <TodoList todos={items} onToggle={onToggle} onAddTag={onAddTag} onRemoveTag={onRemoveTag} />,
+  );
+  return { onToggle, onAddTag, onRemoveTag, user };
 }
 
 describe('TodoList', () => {
@@ -56,5 +60,34 @@ describe('TodoList', () => {
 
     expect(onToggle).toHaveBeenCalledTimes(1);
     expect(onToggle).toHaveBeenCalledWith(2);
+  });
+
+  it('renders tag chips outside the label, keeping the checkbox name unchanged', () => {
+    setup([{ id: 1, text: 'Buy milk', completed: false, tags: ['work'] }]);
+
+    const tagList = screen.getByRole('list', { name: 'Tags for Buy milk' });
+    expect(within(tagList).getByRole('listitem')).toHaveTextContent('work');
+    expect(screen.getByRole('checkbox', { name: 'Buy milk' })).toBeInTheDocument();
+  });
+
+  it('calls onAddTag with the todo id and raw value', async () => {
+    const { onAddTag, onToggle, user } = setup();
+
+    await user.type(screen.getByRole('textbox', { name: 'Add tag to Buy milk' }), 'urgent{Enter}');
+
+    expect(onAddTag).toHaveBeenCalledTimes(1);
+    expect(onAddTag).toHaveBeenCalledWith(1, 'urgent');
+    expect(onToggle).not.toHaveBeenCalled();
+  });
+
+  it('calls onRemoveTag with the todo id and tag', async () => {
+    const { onRemoveTag, user } = setup([
+      { id: 1, text: 'Buy milk', completed: false, tags: ['work'] },
+    ]);
+
+    await user.click(screen.getByRole('button', { name: 'Remove tag work from Buy milk' }));
+
+    expect(onRemoveTag).toHaveBeenCalledTimes(1);
+    expect(onRemoveTag).toHaveBeenCalledWith(1, 'work');
   });
 });
