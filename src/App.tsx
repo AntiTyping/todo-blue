@@ -12,6 +12,10 @@ export default function App() {
     setTodos((prev) => [...prev, { id, text, completed: false }]);
   }
 
+  function toggleTodo(id: number) {
+    setTodos((prev) => prev.map((t) => (t.id === id ? { ...t, completed: !t.completed } : t)));
+  }
+
   return (
     <main className="app">
       <div className="app__card">
@@ -20,7 +24,7 @@ export default function App() {
           <p className="app__tagline">Keep track of what needs doing.</p>
         </header>
         <AddTodoForm onAdd={addTodo} />
-        <TodoList todos={todos} />
+        <TodoList todos={todos} onToggle={toggleTodo} />
       </div>
     </main>
   );

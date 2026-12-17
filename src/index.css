@@ -210,15 +210,32 @@ input {
   background: var(--color-surface-hover);
 }
 
-/* Decorative dot; pseudo-elements are not part of textContent. */
-.todo-list__item::before {
-  content: '';
+.todo-list__label {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  flex: 1;
+  cursor: pointer;
+}
+
+.todo-list__checkbox {
   flex: none;
-  width: 0.5rem;
-  height: 0.5rem;
-  border-radius: 50%;
-  background: var(--color-accent);
-  transform: translateY(-0.1em);
+  width: 1rem;
+  height: 1rem;
+  margin: 0;
+  accent-color: var(--color-accent);
+  cursor: pointer;
+  transform: translateY(0.125em);
+}
+
+.todo-list__checkbox:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.todo-list__item--completed .todo-list__text {
+  text-decoration: line-through;
+  color: var(--color-muted);
 }
 
 .todo-list__empty {
@@ -234,8 +251,10 @@ input {
 @media (prefers-reduced-motion: no-preference) {
   .button,
   .todo-form__input,
-  .todo-list__item {
+  .todo-list__item,
+  .todo-list__text {
     transition:
+      color 150ms ease,
       background-color 150ms ease,
       border-color 150ms ease,
       transform 100ms ease;
