@@ -47,4 +47,19 @@ describe('App', () => {
     expect(screen.queryByRole('listitem')).not.toBeInTheDocument();
     expect(screen.getByText('No todos yet.')).toBeInTheDocument();
   });
+
+  it('renders the styled layout', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    expect(screen.getByText('Keep track of what needs doing.')).toBeInTheDocument();
+    expect(screen.getByText('No todos yet.')).toHaveClass('todo-list__empty');
+
+    await user.type(screen.getByLabelText('New todo'), 'Buy milk{Enter}');
+
+    expect(screen.getByRole('list', { name: 'Todos' })).toHaveClass('todo-list');
+    for (const item of screen.getAllByRole('listitem')) {
+      expect(item).toHaveClass('todo-list__item');
+    }
+  });
 });

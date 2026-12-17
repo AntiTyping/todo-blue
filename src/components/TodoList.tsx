@@ -6,13 +6,13 @@ interface TodoListProps {
 
 export default function TodoList({ todos }: TodoListProps) {
   if (todos.length === 0) {
-    return <p>No todos yet.</p>;
+    return <p className="todo-list__empty">No todos yet.</p>;
   }
 
   return (
-    <ul aria-label="Todos">
+    <ul className="todo-list" aria-label="Todos">
       {todos.map((todo) => (
-        <li key={todo.id}>{todo.text}</li>
+        <li key={todo.id} className="todo-list__item">{todo.text}</li>
       ))}
     </ul>
   );

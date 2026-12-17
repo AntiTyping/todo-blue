@@ -1,0 +1,243 @@
+/*
+ * todo-blue global stylesheet.
+ * All colours and spacing live in the :root tokens below, so the look can be
+ * retuned in one place.
+ */
+
+/* ---------- Design tokens ---------- */
+:root {
+  --color-bg: #eef3fb;
+  --color-bg-accent: #dbe7fb;
+  --color-surface: #ffffff;
+  --color-surface-hover: #f5f8fe;
+  --color-text: #0f172a;
+  --color-muted: #526079;
+  --color-border: #d6dfec;
+  --color-accent: #2563eb;
+  --color-accent-hover: #1d4ed8;
+  --color-on-accent: #ffffff;
+  --color-focus: #3b82f6;
+
+  --radius: 12px;
+  --radius-sm: 8px;
+  --shadow: 0 1px 2px rgb(15 23 42 / 0.06), 0 12px 32px -8px rgb(15 23 42 / 0.18);
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg: #0b1220;
+    --color-bg-accent: #13213d;
+    --color-surface: #111a2e;
+    --color-surface-hover: #17223a;
+    --color-text: #e5ecf8;
+    --color-muted: #9aa8c0;
+    --color-border: #24324d;
+    --color-accent: #2563eb;
+    --color-accent-hover: #1d4ed8;
+    --color-focus: #60a5fa;
+    --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 12px 32px -8px rgb(0 0 0 / 0.6);
+  }
+}
+
+/* ---------- Base ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: linear-gradient(160deg, var(--color-bg-accent) 0%, var(--color-bg) 45%) fixed;
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+/* ---------- Layout ---------- */
+.app {
+  max-width: 36rem;
+  margin: 0 auto;
+  padding: clamp(1rem, 5vw, 3rem);
+}
+
+.app__card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: clamp(var(--space-5), 5vw, 2.5rem);
+}
+
+.app__header {
+  margin-bottom: var(--space-5);
+}
+
+.app__title {
+  margin: 0;
+  font-size: clamp(1.75rem, 6vw, 2.25rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: var(--color-accent);
+}
+
+@media (prefers-color-scheme: dark) {
+  /* The accent blue is too dark for text on the dark surface; lighten it. */
+  .app__title {
+    color: #7aa7ff;
+  }
+}
+
+.app__tagline {
+  margin: var(--space-1) 0 0;
+  color: var(--color-muted);
+}
+
+/* ---------- Add todo form ---------- */
+.todo-form {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.todo-form__label {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--color-muted);
+}
+
+.todo-form__row {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.todo-form__input {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+}
+
+.todo-form__input::placeholder {
+  color: var(--color-muted);
+  opacity: 0.8;
+}
+
+.todo-form__input:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+  border-color: var(--color-accent);
+}
+
+.button {
+  padding: var(--space-3) var(--space-5);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.button--primary {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.button--primary:hover {
+  background: var(--color-accent-hover);
+}
+
+.button:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.button:active {
+  transform: translateY(1px);
+}
+
+@media (max-width: 399px) {
+  .todo-form__row {
+    flex-direction: column;
+  }
+}
+
+/* ---------- Todo list ---------- */
+.todo-list {
+  list-style: none;
+  margin: var(--space-5) 0 0;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+.todo-list__item {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+  overflow-wrap: anywhere;
+}
+
+.todo-list__item:last-child {
+  border-bottom: none;
+}
+
+.todo-list__item:hover {
+  background: var(--color-surface-hover);
+}
+
+/* Decorative dot; pseudo-elements are not part of textContent. */
+.todo-list__item::before {
+  content: '';
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--color-accent);
+  transform: translateY(-0.1em);
+}
+
+.todo-list__empty {
+  margin: var(--space-5) 0 0;
+  padding: var(--space-5) var(--space-4);
+  text-align: center;
+  color: var(--color-muted);
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-sm);
+}
+
+/* ---------- Motion ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .button,
+  .todo-form__input,
+  .todo-list__item {
+    transition:
+      background-color 150ms ease,
+      border-color 150ms ease,
+      transform 100ms ease;
+  }
+}
