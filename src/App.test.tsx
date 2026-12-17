@@ -48,6 +48,30 @@ describe('App', () => {
     expect(screen.getByText('No todos yet.')).toBeInTheDocument();
   });
 
+  it('marks a todo as completed and back', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    const input = screen.getByLabelText('New todo');
+
+    await user.type(input, 'Buy milk{Enter}');
+    await user.type(input, 'Walk the dog{Enter}');
+
+    const milk = screen.getByRole('checkbox', { name: 'Buy milk' });
+    const dog = screen.getByRole('checkbox', { name: 'Walk the dog' });
+    const milkItem = screen.getAllByRole('listitem')[0];
+
+    await user.click(milk);
+
+    expect(milk).toBeChecked();
+    expect(milkItem).toHaveClass('todo-list__item--completed');
+    expect(dog).not.toBeChecked();
+
+    await user.click(milk);
+
+    expect(milk).not.toBeChecked();
+    expect(milkItem).not.toHaveClass('todo-list__item--completed');
+  });
+
   it('renders the styled layout', async () => {
     const user = userEvent.setup();
     render(<App />);
