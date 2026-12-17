@@ -1,11 +1,12 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import TodoList from './TodoList';
+import { makeTodo } from '../store';
 import type { Todo } from '../types';
 
 const todos: Todo[] = [
-  { id: 1, text: 'Buy milk', completed: false, tags: [] },
-  { id: 2, text: 'Walk the dog', completed: true, tags: [] },
+  makeTodo({ id: 1, text: 'Buy milk', completed: false, tags: [] }),
+  makeTodo({ id: 2, text: 'Walk the dog', completed: true, tags: [] }),
 ];
 
 function setup(items: Todo[] = todos) {
@@ -63,7 +64,7 @@ describe('TodoList', () => {
   });
 
   it('renders tag chips outside the label, keeping the checkbox name unchanged', () => {
-    setup([{ id: 1, text: 'Buy milk', completed: false, tags: ['work'] }]);
+    setup([makeTodo({ id: 1, text: 'Buy milk', completed: false, tags: ['work'] })]);
 
     const tagList = screen.getByRole('list', { name: 'Tags for Buy milk' });
     expect(within(tagList).getByRole('listitem')).toHaveTextContent('work');
@@ -82,7 +83,7 @@ describe('TodoList', () => {
 
   it('calls onRemoveTag with the todo id and tag', async () => {
     const { onRemoveTag, user } = setup([
-      { id: 1, text: 'Buy milk', completed: false, tags: ['work'] },
+      makeTodo({ id: 1, text: 'Buy milk', completed: false, tags: ['work'] }),
     ]);
 
     await user.click(screen.getByRole('button', { name: 'Remove tag work from Buy milk' }));

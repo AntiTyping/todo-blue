@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import AddTodoForm from './components/AddTodoForm';
 import TodoList from './components/TodoList';
 import { addTag } from './tags';
+import { makeTodo } from './store';
 import type { Todo } from './types';
 
 export default function App() {
@@ -10,7 +11,7 @@ export default function App() {
 
   function addTodo(text: string) {
     const id = nextId.current++;
-    setTodos((prev) => [...prev, { id, text, completed: false, tags: [] }]);
+    setTodos((prev) => [...prev, makeTodo({ id, text })]);
   }
 
   function toggleTodo(id: number) {
