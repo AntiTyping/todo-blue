@@ -51,6 +51,11 @@ describe('AddTodoForm', () => {
     expect(onAdd).not.toHaveBeenCalled();
   });
 
+  it('uses the given placeholder', () => {
+    render(<AddTodoForm onAdd={vi.fn()} placeholder="New To-Do in Today" />);
+    expect(screen.getByPlaceholderText('New To-Do in Today')).toHaveAttribute('id', 'new-todo');
+  });
+
   it('does not call onAdd for whitespace-only input', async () => {
     const { onAdd, user, input } = setup();
 
