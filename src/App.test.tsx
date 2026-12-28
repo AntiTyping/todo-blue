@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import App from './App';
+import { loadState, STORAGE_KEY } from './store';
 
 // Wednesday 16 December 2026, local time.
 const now = () => new Date(2026, 11, 16, 9, 30);
@@ -516,6 +517,93 @@ describe('App', () => {
 
       await user.keyboard('{Escape}');
       expect(screen.queryByLabelText('Notes for Buy milk')).not.toBeInTheDocument();
+    });
+  });
+
+  describe('blog', () => {
+    it('opens the new post form from the sidebar', async () => {
+      const user = userEvent.setup();
+      render(<App now={now} />);
+      await goTo(user, 'New post');
+
+      expect(heading()).toHaveTextContent('New post');
+      expect(screen.getByRole('button', { name: 'Publish' })).toBeDisabled();
+      expect(window.location.hash).toBe('#/blog/new');
+      const link = within(screen.getByRole('navigation', { name: 'Lists' })).getByRole('link', {
+        name: 'New post',
+      });
+      expect(link).toHaveAttribute('aria-current', 'page');
+    });
+
+    it('opens the form from the URL hash and keeps it open after a reload', () => {
+      window.location.hash = '#/blog/new';
+      const { unmount } = render(<App now={now} />);
+      expect(heading()).toHaveTextContent('New post');
+      unmount();
+
+      render(<App now={now} />);
+      expect(heading()).toHaveTextContent('New post');
+      expect(screen.getByLabelText('Title')).toBeInTheDocument();
+    });
+
+    it('saves a published post with today’s date', async () => {
+      const user = userEvent.setup();
+      const { unmount } = render(<App now={now} />);
+      await goTo(user, 'New post');
+      await user.type(screen.getByLabelText('Title'), 'Hello');
+      await user.type(screen.getByLabelText('Body'), 'World');
+      await user.click(screen.getByRole('button', { name: 'Publish' }));
+
+      expect(screen.getByRole('status')).toHaveTextContent('Post published');
+      expect(JSON.parse(localStorage.getItem(STORAGE_KEY)!).posts).toEqual([
+        { id: 1, title: 'Hello', body: 'World', createdAt: '2026-12-16' },
+      ]);
+      unmount();
+
+      render(<App now={now} />);
+      expect(loadState().posts).toHaveLength(1);
+    });
+
+    it('keeps to-dos saved before blog posts existed', async () => {
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({
+          version: 1,
+          todos: [{ id: 1, text: 'Buy milk', createdAt: '2026-12-01' }],
+          projects: [],
+          areas: [],
+          nextTodoId: 2,
+        }),
+      );
+      const user = userEvent.setup();
+      render(<App now={now} />);
+      expect(todoTexts()).toEqual(['Buy milk']);
+
+      await goTo(user, 'New post');
+      await user.type(screen.getByLabelText('Title'), 'First post{Enter}');
+      await goTo(user, 'Inbox');
+
+      expect(todoTexts()).toEqual(['Buy milk']);
+      const saved = loadState();
+      expect(saved.todos.map((t) => t.text)).toEqual(['Buy milk']);
+      expect(saved.posts.map((p) => p.title)).toEqual(['First post']);
+    });
+
+    it('shows search results instead of the form while searching', async () => {
+      const user = userEvent.setup();
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({ version: 1, todos: [{ id: 1, text: 'Buy milk' }] }),
+      );
+      window.location.hash = '#/blog/new';
+      render(<App now={now} />);
+
+      await user.type(screen.getByLabelText('Quick find'), 'milk');
+      expect(screen.queryByLabelText('Title')).not.toBeInTheDocument();
+      expect(todoTexts('Search results')).toEqual(['Buy milk']);
+
+      await user.clear(screen.getByLabelText('Quick find'));
+      expect(heading()).toHaveTextContent('New post');
     });
   });
 });

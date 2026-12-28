@@ -36,6 +36,7 @@
   --color-project: #2f80ed;
   --color-area: #6b7486;
   --color-deadline: #e5484d;
+  --color-blog: #8e5bd8;
 
   --radius: 12px;
   --radius-sm: 8px;
@@ -146,6 +147,9 @@ textarea {
 }
 .icon--area {
   color: var(--color-area);
+}
+.icon--blog {
+  color: var(--color-blog);
 }
 .icon--deadline {
   color: var(--color-deadline);
@@ -314,6 +318,15 @@ textarea {
   opacity: 0;
 }
 
+.sidebar__section-title {
+  padding: 0.3125rem var(--space-2);
+  color: var(--color-muted);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
 .sidebar__area-title:hover .sidebar__area-delete,
 .sidebar__area-delete:focus-visible {
   opacity: 1;
@@ -451,6 +464,19 @@ textarea {
 
 .button--primary:hover {
   background: var(--color-accent-hover);
+}
+
+.button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.button:disabled:active {
+  transform: none;
+}
+
+.button--primary:disabled:hover {
+  background: var(--color-accent);
 }
 
 .button:focus-visible {
@@ -1002,6 +1028,45 @@ textarea {
 /* ---------- Progress pie ---------- */
 .progress-pie__fill {
   transition: stroke-dasharray 200ms ease;
+}
+
+/* ---------- New blog post form ---------- */
+.post-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.post-form__label {
+  margin-top: var(--space-2);
+  color: var(--color-muted);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.post-form__label:first-child {
+  margin-top: 0;
+}
+
+.post-form__body {
+  min-height: 10rem;
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.post-form__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+
+.post-form__status {
+  min-height: 1.5em;
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 0.875rem;
 }
 
 /* ---------- Small screens: the sidebar becomes a drawer ---------- */

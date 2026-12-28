@@ -5,12 +5,14 @@
  * action payload as a local `YYYY-MM-DD` string, so the reducer never reads
  * the clock.
  *
- * Persistence: everything is stored under one versioned key. If the schema
- * changes, bump STORAGE_VERSION and add a migration in `loadState`.
+ * Persistence: everything is stored under one versioned key. Additive fields
+ * (such as `posts`) get defaults in `parseState`, so older saved data keeps
+ * loading without a version bump. For an incompatible schema change, bump
+ * STORAGE_VERSION and add a migration in `loadState`.
  */
 import { isISODate } from './dates';
 import { addTag } from './tags';
-import type { AppState, Area, ChecklistItem, Project, Todo, When } from './types';
+import type { AppState, Area, BlogPost, ChecklistItem, Project, Todo, When } from './types';
 
 export const STORAGE_KEY = 'todo-blue:v1';
 export const STORAGE_VERSION = 1;
@@ -36,7 +38,8 @@ export type Action =
   | { type: 'updateProject'; id: number; changes: ProjectChanges }
   | { type: 'deleteProject'; id: number }
   | { type: 'addArea'; title: string }
-  | { type: 'deleteArea'; id: number };
+  | { type: 'deleteArea'; id: number }
+  | { type: 'addPost'; title: string; body: string; today: string };
 
 export function emptyState(): AppState {
   return {
@@ -44,10 +47,12 @@ export function emptyState(): AppState {
     todos: [],
     projects: [],
     areas: [],
+    posts: [],
     nextTodoId: 1,
     nextProjectId: 1,
     nextAreaId: 1,
     nextChecklistId: 1,
+    nextPostId: 1,
   };
 }
 
@@ -194,6 +199,18 @@ export function reducer(state: AppState, action: Action): AppState {
         areas: state.areas.filter((a) => a.id !== action.id),
         projects: state.projects.map((p) => (p.areaId === action.id ? { ...p, areaId: null } : p)),
       };
+
+    case 'addPost': {
+      const title = action.title.trim();
+      if (!title) return state;
+      const post: BlogPost = {
+        id: state.nextPostId,
+        title,
+        body: action.body,
+        createdAt: action.today,
+      };
+      return { ...state, posts: [...state.posts, post], nextPostId: state.nextPostId + 1 };
+    }
   }
 }
 
@@ -270,6 +287,19 @@ function parseArea(raw: unknown): Area | null {
   return { id, title };
 }
 
+function parsePost(raw: unknown): BlogPost | null {
+  if (!isRecord(raw)) return null;
+  const id = asId(raw.id);
+  const title = asString(raw.title).trim();
+  if (id === null || !title) return null;
+  return {
+    id,
+    title,
+    body: asString(raw.body),
+    createdAt: asDate(raw.createdAt) ?? '1970-01-01',
+  };
+}
+
 function parseList<T>(value: unknown, parse: (raw: unknown) => T | null): T[] {
   if (!Array.isArray(value)) return [];
   return value.map(parse).filter((x): x is T => x !== null);
@@ -292,11 +322,14 @@ export function parseState(data: unknown): AppState | null {
   const todos = parseList(data.todos, parseTodo).map((t) =>
     t.projectId !== null && !projectIds.has(t.projectId) ? { ...t, projectId: null } : t,
   );
+  // Saved before blog posts existed: `posts` is missing and parses as [].
+  const posts = parseList(data.posts, parsePost);
   return {
     version: STORAGE_VERSION,
     todos,
     projects,
     areas,
+    posts,
     nextTodoId: nextId(data.nextTodoId, todos.map((t) => t.id)),
     nextProjectId: nextId(data.nextProjectId, projects.map((p) => p.id)),
     nextAreaId: nextId(data.nextAreaId, areas.map((a) => a.id)),
@@ -304,6 +337,7 @@ export function parseState(data: unknown): AppState | null {
       data.nextChecklistId,
       todos.flatMap((t) => t.checklist.map((i) => i.id)),
     ),
+    nextPostId: nextId(data.nextPostId, posts.map((p) => p.id)),
   };
 }
 

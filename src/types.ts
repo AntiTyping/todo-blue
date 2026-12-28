@@ -41,18 +41,31 @@ export interface Area {
   title: string;
 }
 
+export interface BlogPost {
+  id: number;
+  title: string;
+  body: string;
+  /** Local `YYYY-MM-DD` publication date. */
+  createdAt: string;
+}
+
 export type SmartListId = 'inbox' | 'today' | 'upcoming' | 'anytime' | 'someday' | 'logbook';
 
-/** The selected list; mirrored to `location.hash` as `#/<ListId>`. */
-export type ListId = SmartListId | `project/${number}`;
+/**
+ * The selected view; mirrored to `location.hash` as `#/<ListId>`. Smart lists and projects
+ * show to-dos; `blog/new` shows the form for writing a blog post.
+ */
+export type ListId = SmartListId | `project/${number}` | 'blog/new';
 
 export interface AppState {
   version: 1;
   todos: Todo[];
   projects: Project[];
   areas: Area[];
+  posts: BlogPost[];
   nextTodoId: number;
   nextProjectId: number;
   nextAreaId: number;
   nextChecklistId: number;
+  nextPostId: number;
 }

@@ -1,9 +1,9 @@
 services:
   web:
     build: .
-    image: todo-blue:local
     ports:
-      - "${APP_PORT:-8080}:80"
+      # No fixed host port: Docker picks a free one (see `docker compose port web 80`).
+      - "80"
     restart: unless-stopped
     healthcheck:
       # 127.0.0.1, not localhost: alpine resolves localhost to ::1 and nginx listens on IPv4 only.
