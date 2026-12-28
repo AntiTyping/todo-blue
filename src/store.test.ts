@@ -139,6 +139,34 @@ describe('reducer: projects and areas', () => {
   });
 });
 
+describe('reducer: blog posts', () => {
+  it('adds a post with a trimmed title, the body as given and the date', () => {
+    const s = run(
+      { type: 'addPost', title: '  Hello  ', body: '  Body\n', today: T },
+      { type: 'addPost', title: 'Second', body: 'More', today: '2026-12-17' },
+    );
+    expect(s.posts).toEqual([
+      { id: 1, title: 'Hello', body: '  Body\n', createdAt: T },
+      { id: 2, title: 'Second', body: 'More', createdAt: '2026-12-17' },
+    ]);
+    expect(s.nextPostId).toBe(3);
+  });
+
+  it('ignores a blank or whitespace-only title', () => {
+    const s = run(
+      { type: 'addPost', title: '', body: 'x', today: T },
+      { type: 'addPost', title: '   ', body: 'x', today: T },
+    );
+    expect(s.posts).toEqual([]);
+    expect(s.nextPostId).toBe(1);
+  });
+
+  it('accepts an empty body', () => {
+    const s = run({ type: 'addPost', title: 'Title only', body: '', today: T });
+    expect(s.posts).toEqual([{ id: 1, title: 'Title only', body: '', createdAt: T }]);
+  });
+});
+
 describe('persistence', () => {
   it('round-trips through localStorage', () => {
     const s = run(
@@ -147,6 +175,7 @@ describe('persistence', () => {
       { type: 'addTodo', text: 'A', today: T, fields: { projectId: 1, when: T, evening: true } },
       { type: 'addChecklistItem', id: 1, text: 'x' },
       { type: 'toggleTodo', id: 1, today: T },
+      { type: 'addPost', title: 'Hello', body: 'World', today: T },
     );
     saveState(s);
     expect(loadState()).toEqual(s);
@@ -184,6 +213,60 @@ describe('persistence', () => {
     expect(s.todos).toEqual([makeTodo({ id: 4, text: 'ok', tags: ['a'] })]);
     expect(s.projects).toEqual([{ id: 2, title: 'P', notes: '', areaId: null }]);
     expect(s.areas).toEqual([]);
+  });
+
+  it('loads data saved before blog posts existed without changing it', () => {
+    const old = {
+      version: 1,
+      todos: [
+        {
+          id: 1,
+          text: 'Buy milk',
+          completed: false,
+          tags: ['shop'],
+          notes: 'n',
+          checklist: [{ id: 1, text: 'x', completed: true }],
+          when: T,
+          evening: true,
+          deadline: null,
+          projectId: 1,
+          createdAt: '2026-12-01',
+          completedAt: null,
+        },
+      ],
+      projects: [{ id: 1, title: 'P', notes: '', areaId: 1 }],
+      areas: [{ id: 1, title: 'Home' }],
+      nextTodoId: 2,
+      nextProjectId: 2,
+      nextAreaId: 2,
+      nextChecklistId: 2,
+    };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(old));
+    const s = loadState();
+    expect(s).toEqual({ ...old, posts: [], nextPostId: 1 });
+  });
+
+  it('drops malformed posts and repairs the post counter', () => {
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({
+        version: 1,
+        posts: [
+          { id: 3, title: ' Kept ', body: 'b', createdAt: 'yesterday' },
+          { id: 7, title: 'No body', createdAt: T },
+          { id: 'x', title: 'bad id' },
+          { id: 4, title: '   ' },
+          null,
+        ],
+        nextPostId: 2,
+      }),
+    );
+    const s = loadState();
+    expect(s.posts).toEqual([
+      { id: 3, title: 'Kept', body: 'b', createdAt: '1970-01-01' },
+      { id: 7, title: 'No body', body: '', createdAt: T },
+    ]);
+    expect(s.nextPostId).toBe(8);
   });
 
   it('keeps ids unique after a reload even if counters are missing', () => {
