@@ -72,6 +72,22 @@ describe('Sidebar', () => {
     );
   });
 
+  it('has a Blog group with a New post link', async () => {
+    const { onSelect, user } = setup();
+    const link = nav().getByRole('link', { name: 'New post' });
+    expect(link).toHaveAttribute('href', '#/blog/new');
+    expect(link).not.toHaveAttribute('aria-current');
+    expect(link.closest('.sidebar__blog')).toHaveTextContent(/^Blog/);
+
+    await user.click(link);
+    expect(onSelect).toHaveBeenCalledWith('blog/new');
+  });
+
+  it('marks New post as current while the form is open', () => {
+    setup('blog/new');
+    expect(nav().getByRole('link', { name: 'New post' })).toHaveAttribute('aria-current', 'page');
+  });
+
   it('calls onSelect when a list is clicked', async () => {
     const { onSelect, user } = setup();
     await user.click(nav().getByRole('link', { name: 'Upcoming' }));
