@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useReducer, useState } from 'react';
 import ListView from './components/ListView';
 import { MenuIcon } from './components/Icons';
+import NewPostForm from './components/NewPostForm';
 import Sidebar from './components/Sidebar';
 import type { TodoActions } from './components/TodoDetail';
 import { addDays, todayISO } from './dates';
@@ -9,10 +10,14 @@ import type { ListId, SmartListId } from './types';
 
 const SMART_LISTS: SmartListId[] = ['inbox', 'today', 'upcoming', 'anytime', 'someday', 'logbook'];
 
-/** `#/today` → 'today', `#/project/3` → 'project/3'; anything else → null. */
+/**
+ * `#/today` → 'today', `#/project/3` → 'project/3', `#/blog/new` → 'blog/new';
+ * anything else → null.
+ */
 export function parseHash(hash: string): ListId | null {
   const path = hash.replace(/^#\/?/, '');
   if ((SMART_LISTS as string[]).includes(path)) return path as SmartListId;
+  if (path === 'blog/new') return 'blog/new';
   const match = /^project\/(\d+)$/.exec(path);
   return match ? `project/${Number(match[1])}` : null;
 }
@@ -154,6 +159,10 @@ export default function App({ now = systemNow }: AppProps) {
     select('inbox');
   }
 
+  function publishPost(title: string, body: string) {
+    dispatch({ type: 'addPost', title, body, today });
+  }
+
   function searchFor(q: string) {
     setQuery(q);
     setExpandedId(null);
@@ -188,21 +197,25 @@ export default function App({ now = systemNow }: AppProps) {
         onDeleteArea={(id) => dispatch({ type: 'deleteArea', id })}
       />
       <main className="main">
-        <ListView
-          state={state}
-          selected={view}
-          today={today}
-          query={query}
-          tagFilter={tagFilter}
-          onTagFilter={setTagFilter}
-          expandedId={expandedId}
-          onExpand={setExpandedId}
-          onAdd={addTodo}
-          onToggle={(id) => dispatch({ type: 'toggleTodo', id, today })}
-          actions={actions}
-          onUpdateProject={(id, changes) => dispatch({ type: 'updateProject', id, changes })}
-          onDeleteProject={deleteProject}
-        />
+        {view === 'blog/new' && !query.trim() ? (
+          <NewPostForm onPublish={publishPost} />
+        ) : (
+          <ListView
+            state={state}
+            selected={view}
+            today={today}
+            query={query}
+            tagFilter={tagFilter}
+            onTagFilter={setTagFilter}
+            expandedId={expandedId}
+            onExpand={setExpandedId}
+            onAdd={addTodo}
+            onToggle={(id) => dispatch({ type: 'toggleTodo', id, today })}
+            actions={actions}
+            onUpdateProject={(id, changes) => dispatch({ type: 'updateProject', id, changes })}
+            onDeleteProject={deleteProject}
+          />
+        )}
       </main>
     </div>
   );

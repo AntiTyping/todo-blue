@@ -1,11 +1,11 @@
 /*
- * Left-hand navigation: brand, Quick Find, smart lists, projects and areas.
+ * Left-hand navigation: brand, Quick Find, smart lists, the blog, projects and areas.
  * Items are links (no <ul>/<li>) so they don't mix with the to-do list items.
  */
 import { useState, type FormEvent, type MouseEvent, type ReactNode } from 'react';
 import { counts as countLists, projectProgress } from '../lists';
 import type { Area, ListId, Project, SmartListId, Todo } from '../types';
-import { AreaIcon, LIST_META, PlusIcon, ProgressPie, SearchIcon } from './Icons';
+import { AreaIcon, LIST_META, NotesIcon, PlusIcon, ProgressPie, SearchIcon } from './Icons';
 
 interface SidebarProps {
   todos: Todo[];
@@ -175,6 +175,18 @@ export default function Sidebar({
             })}
           </div>
         ))}
+
+        <div className="sidebar__group sidebar__blog">
+          <div className="sidebar__section-title">Blog</div>
+          <NavLink
+            id="blog/new"
+            selected={selected}
+            onSelect={onSelect}
+            icon={<NotesIcon className="icon--blog" />}
+          >
+            <span className="sidebar__label">New post</span>
+          </NavLink>
+        </div>
 
         {projects.some((p) => p.areaId === null) && (
           <div className="sidebar__group">
